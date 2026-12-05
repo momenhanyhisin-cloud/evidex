@@ -1,14 +1,10 @@
-"""W3: does the twelve-feature model beat a BM25 threshold, and by how much?
+"""W3: does the twelve-feature model separate the labels once folds are clean?
 
-Two protocols are run on purpose.
+Two protocols, on purpose.
 
-    random   stratified k-fold over pairs — the usual setup
-    grouped  leave-one-document-out, so a claim is never tested on the document
-             that supplied its evidence sentence
-
-The `grouped` row is the one that should answer the research question. The
-`random` row is reported because it is what most papers do, and because the gap
-between the two is itself a result.
+    random   stratified 5-fold over pairs — the usual setup
+    grouped  leave-one-document-out (one fold per document): a claim is never
+             tested on the document that supplied its evidence sentence
 
 Usage:
     python scripts/train_w3.py
@@ -51,11 +47,10 @@ def build_bm25(corpus: list[dict]) -> tuple[BM25, float]:
 def group_keys(pairs: list[dict], corpus: list[dict]) -> list[str]:
     """Group id = the document that supplies the evidence sentence.
 
-    Leave-one-document-out is the honest test here: a claim and the sentence it
-    was built from always live in the same document, so document-level folds can
-    never test a perturbation on its own source. A text-level union-find merges
-    every document into one component through the IRRELEVANT pairs, which leaves
-    folds too coarse to say anything (18 docs collapse to 3 components).
+    A claim and the sentence it was built from always share a document, so
+document-level folds can never test a perturbation on its own source. A
+text-level union-find is too coarse: the IRRELEVANT pairs link every document to
+every other one, and 18 documents collapse into a single component.
     """
     doc_of = {row["text"]: row["doc_id"] for row in corpus}
     return [doc_of.get(p["sentence"], "?") for p in pairs]
@@ -111,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--corpus", default=str(ROOT / "data" / "corpus.sample.jsonl"))
     ap.add_argument("--synth", default=str(ROOT / "data" / "synth.jsonl"))
     ap.add_argument("--lam", type=float, default=0.01)
-    ap.add_argument("--folds", type=int, default=5)
+    ap.add_argument("--folds", type=int, default=5, help="folds for the random protocol")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--drop", default="", help="comma-separated feature names to remove")
     ap.add_argument("--out", default=str(ROOT / "results" / "w3_metrics.json"))
@@ -126,11 +121,12 @@ def main(argv: list[str] | None = None) -> int:
     used = [F.FEATURE_NAMES[i] for i in keep]
     y = np.array([LABEL_TO_INT[p["label"]] for p in pairs])
     groups = group_keys(pairs, corpus)
+    k_group = len(set(groups))          # leave-one-document-out
 
     random_run = run_protocol(X, y, list(cv.stratified_kfold(y, args.folds, args.seed)), args.lam)
-    grouped_run = run_protocol(X, y, list(cv.grouped_kfold(y, groups, args.folds, args.seed)), args.lam)
+    grouped_run = run_protocol(X, y, list(cv.grouped_kfold(y, groups, k_group, args.seed)), args.lam)
     leaked = [cv.leaked_groups(tr, te, groups)
-              for tr, te in cv.grouped_kfold(y, groups, args.folds, args.seed)]
+              for tr, te in cv.grouped_kfold(y, groups, k_group, args.seed)]
 
     per_generator = {}
     for g in sorted({p["generator"] for p in pairs}):
@@ -142,12 +138,13 @@ def main(argv: list[str] | None = None) -> int:
 
     out = {
         "n_pairs": len(pairs),
-        "n_groups": len(set(groups)),
+        "n_groups": k_group,
         "n_features": X.shape[1],
         "feature_names": used,
         "dropped": dropped,
         "lam": args.lam,
         "seed": args.seed,
+        "random_folds_k": args.folds,
         "label_counts": {str(k): int(np.sum(y == k)) for k in LABELS},
         "random_folds": {k: v for k, v in random_run.items() if k != "oof"},
         "grouped_folds": {k: v for k, v in grouped_run.items() if k != "oof"},
@@ -160,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     Path(args.out).parent.mkdir(exist_ok=True)
     Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    print(f"pairs {len(pairs)}  groups {len(set(groups))}  features {X.shape[1]}")
+    print(f"pairs {len(pairs)}  groups {k_group}  features {X.shape[1]}")
     for name, run in (("random", random_run), ("grouped", grouped_run)):
         o = run["overall"]
         print(f"{name:8s} macro_f1 {o['macro_f1']:.4f}  acc {o['accuracy']:.4f}")
