@@ -1,70 +1,85 @@
-# W1 report — index, BM25, audit trail
+# Evidex — 建立记录
 
-Stage 1 of `evidex`. Everything below was produced by running the code in this repository on
-2026-12-05; no number is estimated.
+两阶段，一个目标：让每一个数字都能被重算。
 
-## Deliverables
+---
 
-| Item | Result |
-| --- | --- |
-| Modules | `text.py`, `index.py`, `bm25.py`, `audit.py`, `cli.py` |
-| Tests | 47, all passing (`python -m unittest discover -s tests`) |
-| Sample corpus | 18 sentences, EN / JA / mixed, authored for this repo |
-| Index size on sample | 441 distinct character-bigram terms, avgdl 50.61, dl range 28–80 |
-| Index file | UTF-8 JSON, reloads to identical scores |
+## Stage 1 — 检索地基（W1）
 
-## Verification, not assertion
+目标不是做一个检索器，而是先证明我算得对。自建倒排索引 + 字符级 bigram
+分词，因为日语没有空格，按词切分需要词典，而词典会把错词埋起来。
 
-The BM25 implementation is checked against values computed by hand rather than against itself.
-For the corpus `d1 = "alpha beta alpha"`, `d2 = "beta gamma"`, query `alpha`:
+交付：`text.py` / `index.py` / `bm25.py` / `audit.py` / `cli.py`，47 项测试。
 
-- `N = 2`, `df(alpha) = 1`, `idf = ln(1 + (2 − 1 + 0.5)/(1 + 0.5)) = ln 2 ≈ 0.693147`
-- `avgdl = 2.5`, `dl(d1) = 3`, `tf = 2`
-- `norm = 2 × 2.2 / (2 + 1.2 × (1 − 0.75 + 0.75 × 3/2.5)) = 4.4 / 3.38 ≈ 1.301775`
-- `score = 0.693147 × 1.301775 ≈ 0.902317`
+关键验证是用手算锁死一个分数。N=2、df=1、idf=ln 2 ≈ 0.693147、avgdl=2.5、
+dl=3、tf=2、k1=1.2、b=0.75：
 
-`tests/test_bm25.py::test_hand_computed_score` asserts this to 9 decimal places. Two degenerate
-settings pin the formula's shape: `k1 = 0` must collapse the score to the bare idf, and `b = 0` must
-remove length normalisation, leaving `1.375 × idf`. Both are separate assertions.
+- 分母 = 2 + 1.2·(1 − 0.75 + 0.75·3/2.5) = 3.38
+- 长度归一 = 2·2.2/3.38 ≈ 1.301775
+- 分数 = 0.693147 × 1.301775 ≈ **0.902317**（断言到九位小数）
 
-Behaviour that a correct implementation must have and a plausible one often lacks:
+边界行为也钉住了：k1=0 时退化为纯 idf；b=0 时长度归一消失（1.375·idf）。
+这两个退化不是格式问题，是我能不能相信这个实现的问题。
 
-- a term repeated twice in a query does not double its weight (`dedupe_query=True`);
-- a two-document tie ranks by `doc_id`, not by insertion order;
-- a punctuation-only document contributes no terms and does not break `avgdl`;
-- fullwidth `ＡＩ` and ASCII `ai` land on the same postings after NFKC folding;
-- a single-character segment keeps a unigram, so a one-character query is still findable;
-- no bigram is generated across a punctuation or whitespace boundary.
+在 18 句样本集上实跑：`AUC 検出器` → ja03 9.7566 / en03 3.2262；
+`生成AI 利用` → ja01 8.0283、ja02 7.8784、ja04 2.5316、en08 0.9609。
 
-## Numbers from the sample run
+---
 
-```
-built index.json: 18 docs, 441 terms, avgdl=50.61, tokenizer=char_bigrams
-query "生成AI 利用"  -> ja01 8.0283, ja02 7.8784, ja04 2.5316, en08 0.9609
-query "AUC 検出器"   -> ja03 9.7566, en03 3.2262
-```
+## Stage 2 — 特征与合成集（W2）
 
-These are ranking sanity checks on self-authored sentences. They are **not** retrieval-quality
-measurements: there is no labelled relevance judgement behind them, and the corpus was written to
-exercise branches of the code. Reporting them as recall or MRR would be dishonest.
+W1 能检索，但检索不告诉你「这句话是不是证据」。W2 做两件事：把判断拆成十二个
+可读特征，以及造一个能测这些特征是否移动的集合。
 
-## Known limitations at this stage
+### 两份材料怎么合
 
-1. **Cross-script bigram noise.** `生成AI` produces `成a`, which matches English text containing `a`.
-   This is the price of tokeniser-free indexing and shows up in the trace, where it can be inspected
-   and filtered downstream.
-2. **No length prior beyond BM25.** A long sentence mentioning many claim terms can outrank a short,
-   decisive one. Stage 2 adds a sentence-length feature and a distance feature precisely because BM25
-   cannot see them.
-3. **No semantics at all.** `increase` and `decrease` are equally distant from each other. Stage 2's
-   numeric-agreement and negation features exist to supply that, without a dense encoder.
-4. **Single-language IDF.** English and Japanese share one document population, so df mixes the two.
-   A per-language df is a candidate ablation, not a fix applied now.
-5. **`df` is exact, not approximate.** Postings are Python dicts; fine at 10⁴ documents, not at 10⁷.
+收到的实现包自带 60 项测试全过，数字也属实（600 对、同 sha256）。但它声称
+「直接覆盖到仓库对应位置」不成立：它的 `text.py` 会改掉 W1 的
+`normalize` / `char_bigrams` 语义，会把 W1 的 47 项测试打穿。所以只吸收它
+可用的部分：十二维特征的骨架与「六类生成器」的朴素想法，其余重写。
 
-## Next
+### 六个缺陷（全部由它自己的输出暴露，不靠读代码猜测）
 
-W2: the interpretable feature layer (12 features) plus the synthetic perturbation set with fixed
-seeds. The synthetic set is what makes the feature work measurable — each claim is derived from a
-source sentence by a controlled edit (number changed, negation inserted, quantifier weakened), so the
-label is a property of the edit, not of an annotator's mood.
+| # | 缺陷 | 实例 | 后果 |
+| --- | --- | --- | --- |
+| 1 | 跳语言替换 | 中文量词塞进日语句：`一部の大学`→`すべて` | 句子成了病句，标签来源错位 |
+| 2 | 无边界子串替换 | `This is`→`Thnot is`；`some`→`allthing` | 制造的是错字，不是反例 |
+| 3 | 破坏活用的同义词对 | `比較した`→`比べした` | 日语形态崩坏 |
+| 4 | 量词键重叠 | `大部分`→`大所有` | 长词被短键切片 |
+| 5 | 自相矛盾的放大 | `只有少数`→`只有多数` | 反向否定自己 |
+| 6 | 静默补重复 | 155 对重复未告知 | 集合隐式缩水 |
+
+这六条每一条都写成了测试。重写的关键不是“修 bug”，而是把「合法替换的条件」写成
+代码：拉丁语替换一律带词界；日语只换整条谓语形式；量词按最长匹配加消费掩码；
+限定框架（只有 / only / だけ / のみ）一律跳过；比例数值只在 (0,1) 内移动。
+
+### 结果
+
+138 项测试全绿（text 14 / index 11 / bm25 17 / persistence 5 / features 54 /
+synth 37）。合成集 420 对：SUPPORT 60、CONTRADICT 160、INSUFFICIENT 100、
+IRRELEVANT 100；可用唯一量 number 118 / negation 44 / quantifier 16 /
+paraphrase 60 / irrelevant 1380 / background 108；shortfall 180；重复率 0.000；
+`sha256bff9c317…cc57d`。
+
+重写前后的 `synth.py` 在同 seed 下产出同一个 sha256，说明重写改的是合法性，
+不是抽样。
+
+### 三条发现
+
+1. `bm25_norm` 对 SUPPORT 与 CONTRADICT 都是 AUC 1.000，对 INSUFFICIENT 是
+   0.114。这不是能力，是构造性伪影：claim 是原句的近拷贝，BM25 当然排第一。
+   写完就标记为「不得引用」。
+2. `causal_diff`、`modal_diff` 在这个 90 句的样本集上零方差。特征没错，是样本
+   没有素材。这两个列入「未实跑」而不是「已验证」。
+3. `para_distance` 的缺省值从 0 改成 1（unknown）。原版把「缺结构信息」当成
+   「同段」，等于让缺失值冒充最强信号。
+
+完整表格在 `results/w2_report.md`，那里也包括上面这三条的限制说明。
+
+---
+
+## 下一步（W3）
+
+W3 要在留出文档上比「纯 BM25 排序」与「特征叠加」的差别。前提是有一批
+不是从证据反推写出来的 claim——这是现在缺的东西，也是人工标注要解决的问题。
+在拿到它之前，不做模型。
