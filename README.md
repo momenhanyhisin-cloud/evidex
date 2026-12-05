@@ -13,21 +13,14 @@ reports break: a sentence that says the opposite is highly relevant and is not
 support. Evidex keeps them apart, with twelve features a person can read and
 audit.
 
-## Why this exists
-
-A literature review is a chain of claims, each with a citation attached. The
-failure mode is quiet: the citation is about the topic, so nobody checks whether
-it says what the claim says. Evidex is built for the checking step, in the two
-languages I work in.
-
 ## Where it sits
 
 | Stage | Question | Status |
 | --- | --- | --- |
 | W1 | Can I retrieve, and prove the arithmetic by hand? | **done, 47 tests** |
-| W2 | Does each candidate feature separate the four labels? | **done, 138 tests** |
-| W3 | Do the features, combined, beat retrieval-only ranking on held-out documents? | next |
-| W4 | Does it survive real PDFs, where a citation crosses pages? | next |
+| W2 | Does each feature separate the four labels? | **done, 138 tests** |
+| W3 | Does the model beat a BM25 threshold, once folds are clean? | **done, 164 tests** |
+| W4 | Do the probabilities mean what they say, and what is the cost at 5% FPR? | next, needs annotations |
 
 The order is deliberate. A model trained on features nobody checked is a number
 with a citation attached.
@@ -40,12 +33,8 @@ Given a claim *C* and a sentence *S* from the retrieved context:
 - **CONTRADICT** — *S* asserts something incompatible: a different number, the
   opposite polarity, a wider quantifier, a different year.
 - **INSUFFICIENT** — *S* is on topic but carries no finding: background,
-  definitions, method. The case a retriever ranks first.
+  definitions, method.
 - **IRRELEVANT** — *S* is not about *C* at all.
-
-The INSUFFICIENT/IRRELEVANT split is the one retrieval cannot make and a reader
-needs: "this document does not answer your question" is a different message from
-"this document is about something else".
 
 ## The twelve features
 
@@ -57,136 +46,110 @@ through `ctx` and asserts not one value moves.
 | --- | --- | --- |
 | `num_match` | 0–1 | Jaccard overlap of the two number sets |
 | `num_conflict` | 0–1 | both sides carry numbers and the value sets are disjoint |
-| `neg_diff` | −1, 0, 1 | which side is negated (0 = neither or both) |
+| `neg_diff` | −1, 0, 1 | which side is negated |
 | `quant_diff` | −2…2 | quantifier level, claim minus sentence |
-| `entity_overlap` | 0–1 | share of claim entities present in the sentence |
-| `entity_conflict` | 0/1 | claim names an entity the sentence lacks, and the sentence names another |
-| `causal_diff` | −2…2 | causal-connective level, claim minus sentence |
-| `modal_diff` | −2…2 | modality level (must / should / may), claim minus sentence |
+| `entity_overlap` | 0–1 | share of claim entities present |
+| `entity_conflict` | 0/1 | claim names an entity the sentence lacks |
+| `causal_diff` | −2…2 | causal-connective level difference |
+| `modal_diff` | −2…2 | modality level difference |
 | `para_distance` | 0/1/2 | same paragraph / same document / different document |
 | `len_norm` | ≥0 | sentence length ÷ corpus average |
-| `bm25_norm` | 0–1 | claim→sentence BM25 ÷ the best score for that claim |
-| `time_conflict` | 0/1 | exclusive years on both sides, or future vs past on one event |
-
-Two decisions are worth naming.
+| `bm25_norm` | 0–1 | claim→sentence BM25 ÷ best score for that claim |
+| `time_conflict` | 0/1 | exclusive years, or future vs past on one event |
 
 `num_conflict` is **set-based, not positional**: `2020 2023` against `2023 2020`
-is not a conflict, because the sentence asserts the same two values in a
-different order. A positional comparison would flag it, and be wrong.
-
-`para_distance` returns **1 (unknown)** when the context carries no structure, not
-0. The original defaulted to 0 — "same paragraph" — so "missing evidence" read as
-the strongest proximity signal in the matrix. A missing value must not look like
-a finding.
+is not a conflict. `para_distance` returns **1 (unknown)** when the context
+carries no structure, because a missing value must not look like a finding.
 
 ## The synthetic set
 
-`data/synth.jsonl` is generated, not annotated. Six generators, each a controlled
-perturbation of one real sentence:
-
-| Generator | Label | What it changes |
-| --- | --- | --- |
-| `number` | CONTRADICT | shifts a numeral, keeping decimal places and the (0,1) range |
-| `negation` | CONTRADICT | inserts a negation, whole predicate forms only |
-| `quantifier` | CONTRADICT | widens 部分→所有, some→all, 一部→すべて |
-| `paraphrase` | SUPPORT | swaps synonyms; numbers and entities must survive |
-| `irrelevant` | IRRELEVANT | a sentence from another document, same language |
-| `background` | INSUFFICIENT | a background sentence from the same document |
-
-Three rules were bought with a first version that violated them:
-
-1. **No cross-language substitution.** A Chinese quantifier inside a Japanese
-   sentence (`一部の大学` → `すべて`) reads as broken to a human and reads as a
-   contradiction to the extractor for the wrong reason.
-2. **No substring replacement without a boundary check.** `This is` → `Thnot is`
-   and `some` → `allthing` both happened.
-3. **No silent padding.** A corpus that cannot supply 100 well-formed variants
-   reports the shortfall — 180 pairs here — instead of copying what it has.
-
-Current set: **420 pairs** (SUPPORT 60, CONTRADICT 160, INSUFFICIENT 100,
-IRRELEVANT 100), duplicate rate **0.000**, `sha256 2f3a7b5a…60ae` — printed by
-the committed generator, recorded in `results/synth_stats.json`. The set itself is
-not committed:
+420 unique pairs from six perturbation generators (number, negation, quantifier,
+paraphrase, irrelevant, background), duplicate rate 0.000, 18 documents.
+Regenerated, not committed:
 
 ```bash
 python scripts/make_synth.py --per-type 100 --seed 20261205
 ```
 
-## The one number that is a warning, not a result
+Three rules were bought with a first version that violated them: no cross-language
+substitution, no substring replacement without a boundary check, no silent padding
+(the shortfall of 180 pairs is reported, not filled by copying).
 
-In `results/w2_report.md`, `bm25_norm` reaches AUC **1.000** against both SUPPORT
-and CONTRADICT. That is not a good feature. It is a **constructive artefact**:
-every generated claim contains its own sentence almost verbatim, so BM25 trivially
-ranks that sentence first. The feature measures how the set was built. It must not
-be trusted until claims exist that were written independently of their evidence.
+## The model, and the number that refuses to be a result
 
-The number stays in the report because the audit trail is the point.
+Hand-written logistic regression, one-vs-rest, gradient checked numerically.
+
+| Run | macro-F1 | accuracy |
+| --- | --- | --- |
+| random 5-fold, 12 features | 0.9955 | 0.9952 |
+| leave-one-document-out, 12 features | 0.9959 | 0.9952 |
+| leave-one-document-out, without `bm25_norm` | 0.8922 | 0.9238 |
+| majority baseline | 0.1379 | 0.6667 |
+
+I expected the grouped protocol to knock the score down. It did not (0.9959 vs
+0.9955), so the leakage hypothesis is wrong. The ceiling comes from somewhere
+else: every class has a deterministic feature signature because every claim is a
+perturbation of its own evidence. The classifier is inverting my generator, not
+judging evidence. `bm25_norm` alone is worth 0.10 of the score — the W2 artefact,
+priced.
+
+None of these numbers may be quoted as the accuracy of the task. They test the
+plumbing. `results/w3_report.md` says so in full.
 
 ## Quick start
 
-Standard library only, Python 3.10+. No dependencies to install.
+Standard library plus numpy, Python 3.10+.
 
 ```bash
-python -m unittest discover -s tests          # 138 tests
+python -m unittest discover -s tests          # 164 tests
 
 python -m evidex.cli build data/sample.jsonl --out index.json
 python -m evidex.cli query "AUC 検出器" --index index.json --k 3 --trace
-python -m evidex.cli stats --index index.json
 
 python scripts/make_synth.py                  # 420 pairs, sha256 printed
 python scripts/feature_signal.py              # per-label means and AUC
+python scripts/train_w3.py                    # random vs leave-one-document-out
 ```
 
 ## Repository layout
 
 ```
 evidex/
-  text.py        normalization, tokenizers, numbers, negation, quantifiers, entities
-  index.py       inverted index, positional postings, save/load
-  bm25.py        BM25 over either tokenizer, with an explain() trace
-  features.py    the twelve features, one function each
-  synth.py       six perturbation generators and the set builder
-  audit.py       random-sample audit table, precision report
-  cli.py         build / query / stats
+  text.py     normalization, tokenizers, numbers, negation, quantifiers, entities
+  index.py    inverted index, positional postings, save/load
+  bm25.py     BM25 over either tokenizer, with an explain() trace
+  features.py the twelve features, one function each
+  synth.py    six perturbation generators and the set builder
+  model.py    logistic regression and OvR wrapper, numpy only
+  cv.py       metrics, stratified and grouped folds, leakage counter
+  audit.py    random-sample audit table, precision report
+  cli.py      build / query / stats
 scripts/
   make_synth.py      build data/synth.jsonl and its statistics
   feature_signal.py  per-label feature means and univariate AUC
+  train_w3.py        both CV protocols, with an optional --drop ablation
 results/
-  w2_report.md          the stage-2 report, including what failed
-  synth_stats.json      generator output, recordable
-  label_dist.json       label counts
-  feature_signal.json   per-label means and AUC
+  w2_report.md   stage 2: six defects and the feature table
+  w3_report.md   stage 3: both protocols and why the number is not a result
+  synth_stats.json / label_dist.json / feature_signal.json
 ```
 
 ## Verification
 
-Nothing here is asserted from memory. W1's BM25 value (`0.902317`) is re-derived
-by hand in `tests/test_bm25.py`: N=2, df=1, idf=ln 2, avgdl=2.5, dl=3, tf=2 →
-norm 1.301775 → score 0.902317, asserted to nine decimal places. The synthetic
-set's `sha256` is printed by the generator, so "I ran it" is checkable rather
-than asserted.
-
-138 tests: `text` 14, `index` 11, `bm25` 17, `persistence` 5, `features` 54,
-`synth` 37.
+W1's BM25 value (`0.902317`) is re-derived by hand in `tests/test_bm25.py` to nine
+decimal places. The W3 gradient is checked against a numerical gradient. The
+synthetic set's `sha256` is printed by its generator. 164 tests: `text` 14,
+`index` 11, `bm25` 17, `persistence` 5, `features` 54, `synth` 37, `model` 11,
+`cv` 15.
 
 ## Limits
 
-- The corpus is 90 sentences across 6 synthetic documents. It is a fixture, not
-  a benchmark. Every number above is about the code, not about Japanese or
-  Chinese policy writing.
-- The synthetic set validates the generators and the features. It cannot validate
-  the task, because the claims were built from the evidence.
-- `causal_diff` and `modal_diff` have zero variance on this fixture: almost no
-  causal connectives or modal verbs in 90 sentences. Untested in practice, and
-  the report says so.
-- No annotations for a real set exist yet. Until they do, no precision number here
-  should be quoted as a result.
-
-## Reference points
-
-The framing borrows from claim verification work (FEVER, SciFact, vitaminC). The
-feature set is deliberately classical: the contribution is the audit trail and the
-INSUFFICIENT/IRRELEVANT split, not a new encoder.
+- The corpus is 90 sentences across 18 documents. It is a fixture, not a
+  benchmark.
+- The synthetic set validates generators and features, not the task.
+- `causal_diff` and `modal_diff` have zero variance on this fixture.
+- No human annotations exist yet. Until they do, no precision number belongs in a
+  paper, and the 5%-FPR thresholds stay undecided.
 
 ## License
 
