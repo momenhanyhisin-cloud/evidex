@@ -1,0 +1,18 @@
+{"id": "en01", "lang": "en", "text": "A national framework for generative AI in higher education was issued in 2023 and applies to all public universities."}
+{"id": "en02", "lang": "en", "text": "Guidance on large language model use remains fragmented across institutions, with no shared standard."}
+{"id": "en03", "lang": "en", "text": "The detector achieved an AUC of 0.93 on the held-out set of 64 human paragraphs."}
+{"id": "en04", "lang": "en", "text": "The same detector flagged 50 percent of formal and 90 percent of casual text produced by the same model."}
+{"id": "en05", "lang": "en", "text": "Sentence length in the sample was nearly constant, which inflated the ratio-based burstiness threshold."}
+{"id": "en06", "lang": "en", "text": "Every reported finding is traced back to its exact source sentence so that a reader can audit the checker."}
+{"id": "en07", "lang": "en", "text": "The study reports a null result and argues that the one-sentence window biases the test against the hypothesis."}
+{"id": "en08", "lang": "en", "text": "Corpus sizes in low-resource settings are usually too small for training a new model from scratch."}
+{"id": "ja01", "lang": "ja", "text": "大学の英語教育では、生成AIの利用に関する指針が学部ごとに異なっている。"}
+{"id": "ja02", "lang": "ja", "text": "2023年に全国の公立大学を対象とする生成AI利用の枠組みが公表された。"}
+{"id": "ja03", "lang": "ja", "text": "検出器の性能は64件の人間が書いた段落で評価され、AUCは0.93だった。"}
+{"id": "ja04", "lang": "ja", "text": "同じモデルが生成した文章のうち、硬い文体の50パーセントが機械生成と判定された。"}
+{"id": "ja05", "lang": "ja", "text": "日本語は分かち書きをしないため、空白で分割すると検索スコアがすべてゼロになることがある。"}
+{"id": "ja06", "lang": "ja", "text": "文字バイグラムで索引を作ると、形態素解析なしでも検索の再現率が保たれる。"}
+{"id": "ja07", "lang": "ja", "text": "小規模なコーパスでは、大規模モデルを一から学習させることは現実的ではない。"}
+{"id": "ja08", "lang": "ja", "text": "研究の仮説は支持されず、得られた結果は帰無だったと報告されている。"}
+{"id": "mix01", "lang": "mixed", "text": "The tokenizer-free index keeps 日本語 and English in a single pipeline without a morphological analyser."}
+{"id": "mix02", "lang": "mixed", "text": "監査可能な検索は、順位だけではなく各語の寄与まで示す必要がある。"}
