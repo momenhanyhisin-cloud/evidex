@@ -109,6 +109,17 @@ The design above is not a preference; each choice has a source that can be opene
   uses attribution and entity overlap as reranking signals and notes that attribution as a
   claim–source reranking signal is still largely unexplored. That gap is the opening for an
   interpretable feature set.
+- *GroundedGEO: Auditing the Evidence Gap in Generative Search Rankings*, arXiv:2609.25189 — argues
+  that evidence status is a claim–evidence relation rather than a text property, and penalises
+  query-relevant claims that lack support in a supplied packet, measured on a frozen listwise LLM
+  ranker. The framing is close to this project's; the detector there is an LLM judge, which is exactly
+  the opaqueness `evidex` tries to remove.
+- *HNR-DAC*, NLPCC 2026 Task 10 Track 2 — hard-negative reranking, training on the non-gold
+  paragraphs a base reranker finds most confusable, reports 97.21% Hit@3. This sets the bar for W2's
+  negatives: near-miss perturbations, not random sentences.
+- *Claim-Dissector* — interpretable joint re-ranking and veracity prediction; its transparency comes
+  from per-sentence probabilities, which show where the model looked but not a criterion a reader can
+  recompute. The distinction matters when a decision has to be defended.
 - Preprints 202610.1910, <https://www.preprints.org/manuscript/202610.1910> — Japanese BM25 improving
   from 0.643 to 0.689 when whole-string matching is replaced by character bigrams.
 - NTCIR-9 (RMIT / Gunma) — CJK character n-grams raise recall, word segmentation raises precision,
