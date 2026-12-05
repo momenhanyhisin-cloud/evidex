@@ -26,6 +26,9 @@ jobs:
       - name: tests (206)
         run: python -m unittest discover -s tests 2>&1 | tail -5
 
+      - name: data integrity (sha256)
+        run: sha256sum -c SHA256SUMS
+
       - name: synthetic set is reproducible byte for byte
         run: |
           out=$(python scripts/make_synth.py)
@@ -35,7 +38,7 @@ jobs:
       - name: cli reproduces the documented ranking
         run: |
           python -m evidex.cli build data/sample.jsonl --out index.json
-          python -m evidex.cli query "AUC \u691c\u51fa\u5668" --index index.json --k 3 > hits.txt
+          python -m evidex.cli query "AUC 検出器" --index index.json --k 3 > hits.txt
           cat hits.txt
           grep -q "9.7566" hits.txt
           grep -q "ja03" hits.txt
