@@ -1,137 +1,191 @@
-# evidex — an auditable claim/evidence retrieval kernel
+# Evidex
 
-**Ask a sentence a question. Get back the sentence that supports or contradicts it — with the arithmetic shown.**
+**A claim–evidence tracer for Japanese and Chinese policy documents.**
 
-`evidex` is the retrieval core of a claim–evidence tracer. Given a claim, it ranks candidate
-source sentences, and for every ranked sentence it reports *which query terms contributed how much*.
-Nothing in the ranking is decided by a black box, so a reviewer can recompute a score by hand and
-disagree with it.
+Evidex takes one claim and a set of retrieved sentences, and says which sentence
+actually carries the claim: `SUPPORT`, `CONTRADICT`, `INSUFFICIENT` or
+`IRRELEVANT`. Retrieval gives you plausible sentences. Evidex asks the next
+question — *is this sentence evidence for this claim, or just text about the same
+topic?*
 
-日本語の要約：主張を入力すると、それを支える／反駁する原文の一文を順位付きで返し、各語の寄与まで表示する検索器。
-中国語摘要：输入一句主张，返回支撑或反驳它的原句；每条排名都附带可手算复核的逐词贡献。
+Most systems collapse the four cases into one relevance score. That is where
+reports break: a sentence that says the opposite is highly relevant and is not
+support. Evidex keeps them apart, and it does so with twelve features a person
+can read and audit.
 
 ## Why this exists
 
-Modern claim–source retrieval is mostly a pipeline of BM25, multilingual dense retrieval, reciprocal
-rank fusion, and an LLM pointwise reranker. That works, but the last step is opaque: the system tells
-you *which* passage is relevant and cannot show *why* the sentence it picked beats the sentence next
-to it. The reranker's explanation is generated after the decision, not used to make it.
+A literature review is a chain of claims, each with a citation attached. The
+failure mode is quiet: the citation is about the topic, so nobody checks whether
+it says what the claim says. Evidex is built for the checking step, in the two
+languages I work in.
 
-`evidex` takes the opposite stance, which is also where the research question lives:
+## Where it sits
 
-> If the reranking signal is a small set of interpretable features, can the explanation *be* the
-> decision procedure rather than a story told afterwards?
+Four stages, each validating the one before it:
 
-Stage 1 (this repository, W1) builds the part everything else stands on: a tokeniser-free character
-index, BM25, and a per-term audit trail.
+| Stage | Question | Status |
+| --- | --- | --- |
+| W1 | Can I retrieve, and prove the retrieval is arithmetic I can re-derive by hand? | **done, 47 tests** |
+| W2 | Does each candidate feature actually separate the four labels? | **done, 138 tests** |
+| W3 | Do the features, combined, beat retrieval-only ranking on held-out documents? | next |
+| W4 | Does the result survive real PDFs, where a citation crosses pages? | next |
+
+The ordering is deliberate. A model trained on features nobody checked is a
+number with a citation attached.
+
+## The four labels
+
+Given a claim *C* and a sentence *S* from the retrieved context:
+
+- **SUPPORT** — *S* asserts *C*. Numbers and named entities survive unchanged.
+- **CONTRADICT** — *S* asserts something incompatible with *C*: a different
+  number, the opposite polarity, a wider quantifier, a different time.
+- **INSUFFICIENT** — *S* is on topic but carries no finding. Background,
+  definitions, method descriptions. The case a retriever ranks first.
+- **IRRELEVANT** — *S* is not about *C* at all.
+
+The distinction between INSUFFICIENT and IRRELEVANT is the one retrieval cannot
+make, and the one a reader needs: "this document does not answer your question"
+is a different message from "this document is about something else".
+
+## The twelve features
+
+Each is a pure function of the claim, the sentence and an explicit context dict.
+No feature reads `label` or `generator`: `tests/test_features.py` passes both
+through `ctx` and asserts not a single value moves.
+
+| Feature | Range | What it measures |
+| --- | --- | --- |
+| `num_match` | 0–1 | Jaccard overlap of the two number sets |
+| `num_conflict` | 0–1 | both sides carry numbers and the value sets are disjoint |
+| `neg_diff` | −1, 0, 1 | which side is negated (0 = neither or both) |
+| `quant_diff` | −2…2 | quantifier level, claim minus sentence |
+| `entity_overlap` | 0–1 | share of claim entities present in the sentence |
+| `entity_conflict` | 0/1 | claim has an entity the sentence lacks, and the sentence names a different one |
+| `causal_diff` | −2…2 | causal-connective level, claim minus sentence |
+| `modal_diff` | −2…2 | modality level (must / should / may), claim minus sentence |
+| `para_distance` | 0/1/2 | same paragraph / same document / different document |
+| `len_norm` | ≥0 | sentence length ÷ corpus average |
+| `bm25_norm` | 0–1 | claim→sentence BM25 ÷ the best score for that claim |
+| `time_conflict` | 0/1 | exclusive years on both sides, or future vs past on the same event |
+
+Two of these carry a decision worth naming.
+
+`num_conflict` is **set-based, not positional**: `2020 2023` against `2023 2020`
+is not a conflict, because the sentence asserts the same two values in a
+different order. A positional comparison would flag it, and a positional
+comparison would be wrong.
+
+`para_distance` returns **1 (unknown)** when the context carries no structure,
+not 0. The original version defaulted to 0 — "same paragraph" — which meant
+"missing evidence" read as the strongest proximity signal in the matrix. A
+missing value must not look like a finding.
+
+## The synthetic set
+
+`data/synth.jsonl` is generated, not annotated. Six generators, each a controlled
+perturbation of one real sentence from `data/corpus.sample.jsonl`:
+
+| Generator | Label | What it changes |
+| --- | --- | --- |
+| `number` | CONTRADICT | shifts a numeral, keeping decimal places and the (0,1) range |
+| `negation` | CONTRADICT | inserts a negation, whole predicate forms only |
+| `quantifier` | CONTRADICT | widens 部分→所有, some→all, 一部→すべて |
+| `paraphrase` | SUPPORT | swaps synonyms, numbers and entities must survive |
+| `irrelevant` | IRRELEVANT | a sentence from another document, same language |
+| `background` | INSUFFICIENT | a background sentence from the same document |
+
+Three rules were bought with a first version that violated them:
+
+1. **No cross-language substitution.** A Chinese quantifier inserted into a
+   Japanese sentence (`一部の大学` → `すべて`) produces text a human reads as
+   broken and a feature extractor reads as a contradiction for the wrong reason.
+2. **No substring replacement without a boundary check.** `This is` → `Thnot is`
+   and `some` → `allthing` both happened.
+3. **No silent padding.** A corpus that cannot supply 100 well-formed variants
+   reports the shortfall (180 pairs here) instead of copying what it has.
+
+Current set: **420 pairs** (SUPPORT 60, CONTRADICT 160, INSUFFICIENT 100,
+IRRELEVANT 100), duplicate rate **0.000**, `sha256 bff9c317…cc57d`. Regenerate
+with `python scripts/make_synth.py --per-type 100 --seed 20261205`.
+
+## The one number that is a warning, not a result
+
+In `results/w2_report.md`, `bm25_norm` reaches AUC **1.000** against both SUPPORT
+and CONTRADICT. That is not a good feature. It is a **constructive artefact**:
+every generated claim contains its own sentence almost verbatim, so BM25 trivially
+ranks that sentence first. The feature is measuring how the set was built, not
+what a real claim looks like. `bm25_norm` must not be trusted until a set exists
+whose claims are written independently of their evidence.
+
+I am keeping the number in the report rather than hiding it, because the whole
+point of the project is the audit trail.
 
 ## Quick start
 
-No dependencies. Python 3.9+, standard library only.
+```bash
+pip install -r requirements.txt   # empty: standard library only
 
-```
-python -m evidex.cli build data/sample.jsonl --out index.json
-python -m evidex.cli query "AUC 検出器" --index index.json --k 2 --trace
-python -m unittest discover -s tests
-```
+python -m unittest discover -s tests          # 138 tests
 
-The `--trace` flag prints the audit trail:
+python -m evidex.cli index --corpus data/sample.jsonl --out index.json
+python -m evidex.cli search --index index.json --query "AUC 検出器" --k 3
+python -m evidex.cli eval --index index.json --queries data/queries.jsonl
 
-```
-[1] ja03  score=9.7566  (dl=31, avgdl=50.6111, k1=1.2, b=0.75)
-----------------------------------------------------------
-  '検出'      tf=1   df=1   idf=2.5390  norm=1.1884  -> +3.0173
-  '出器'      tf=1   df=1   idf=2.5390  norm=1.1884  -> +3.0173
-  'au'      tf=1   df=3   idf=1.6917  norm=1.1884  -> +2.0104
-  'uc'      tf=1   df=4   idf=1.4404  norm=1.1884  -> +1.7117
-  total     +9.7566
+python scripts/make_synth.py                  # 420 pairs, sha256 printed
+python scripts/feature_signal.py              # per-label means and AUC
 ```
 
-Every number above is reproducible with a calculator: `idf = ln(1 + (N - df + 0.5) / (df + 0.5))`,
-`norm = tf(k1+1) / (tf + k1(1 - b + b·dl/avgdl))`, and the score is the sum of `idf × norm`.
+## Repository layout
 
-## Design decisions, and the evidence behind them
+```
+evidex/
+  text.py        normalization, tokenizers, numbers, negation, quantifiers, entities
+  index.py       inverted index, positional postings, save/load
+  bm25.py        BM25 over either tokenizer, with an explain() trace
+  features.py    the twelve features, one function each
+  synth.py       six perturbation generators and the set builder
+  audit.py       random-sample audit table, precision report
+  cli.py         index / search / eval / audit
+scripts/
+  make_synth.py  build data/synth.jsonl and the statistics
+  feature_signal.py  per-label feature means and univariate AUC
+results/
+  w2_report.md   the stage-2 report, including what failed
+```
 
-**Character bigrams instead of word segmentation.** Japanese and Chinese are written without spaces,
-and a naive whitespace split makes every Japanese document a single token — BM25 then returns zero for
-every query, silently. Reported measurements: Japanese BM25 rising from 0.643 to 0.689 after switching
-from whole-string matching to character bigrams, and `.split()`-based pipelines producing all-zero
-scores without raising an error. Classic NTCIR-9 findings point the same way: CJK character n-grams
-help recall, morphological analysers risk over- and under-segmentation. The cost is that bigrams cross
-script boundaries (`生成AI` yields `成a`); this noise is visible in the trace above rather than hidden.
+## Verification
 
-**A hand-computable scoring formula.** BM25 with `k1=1.2, b=0.75` and a positive idf variant that cannot
-go negative. Query terms are deduplicated by default, because a word repeated in a claim is a property
-of the sentence, not extra evidence.
+Nothing in this repository is asserted from memory. W1's BM25 value
+(`0.902317`) is re-derived by hand in `tests/test_bm25.py`: N=2, df=1,
+idf=ln 2, avgdl=2.5, dl=3, tf=2 → norm 1.301775 → score 0.902317, asserted to
+nine decimal places. The synthetic set's `sha256` is printed by the generator and
+recorded in the report, so "I ran it" is checkable.
 
-**Deterministic ordering.** Ties break on `doc_id`. Two runs on the same index produce byte-identical
-rankings, which is a precondition for any claim about a system's behaviour.
+138 tests: `text` 14, `index` 11, `bm25` 17, `persistence` 5, `features` 54,
+`synth` 37.
 
-**JSON round-trip.** An index serialises to UTF-8 JSON and reloads to identical scores, so a reported
-number can be regenerated from a file instead of from a live process.
+## Limits
 
-## What is here
-
-| Path | Role |
-| --- | --- |
-| `evidex/text.py` | normalisation (NFKC, casefold, whitespace), word tokens, character bigrams, tokeniser registry |
-| `evidex/index.py` | inverted index: postings, document lengths, `df`, `avgdl`, JSON save/load |
-| `evidex/bm25.py` | BM25 with per-term contributions, `explain()`, deterministic `search()` |
-| `evidex/audit.py` | renders an audit trail a human can check |
-| `evidex/cli.py` | `build` / `query` / `stats` |
-| `tests/` | 47 standard-library tests, including hand-computed BM25 values |
-| `data/sample.jsonl` | 18 short self-authored sentences (EN / JA / mixed) for smoke tests |
-
-## Status
-
-W1 complete: 47 tests passing, CLI verified end to end on the sample corpus
-(18 documents, 441 character-bigram terms, avgdl 50.61).
-
-Planned, in order: interpretable feature extraction (numeric agreement and conflict, negation cues,
-quantifier strength, entity overlap, causal connectives, modality, distance, length, temporal
-conflict), a numpy logistic reranker with L2 and 5-fold CV, Platt calibration reported at a fixed 5%
-false-positive rate, a synthetic perturbation set plus a hand-labelled set with Cohen's κ, ablations,
-and the audit report.
+- The corpus is 90 sentences across 6 synthetic documents. It is a fixture, not
+  a benchmark. Every number above is about the code, not about Japanese or
+  Chinese policy writing.
+- The synthetic set validates the generators and the features. It cannot
+  validate the task, because the claims were built from the evidence.
+- `causal_diff` and `modal_diff` have zero variance on this fixture: almost no
+  causal connectives or modal verbs in 90 sentences. They are untested in
+  practice, and the report says so.
+- Annotations for a real set do not exist yet. Until they do, no precision number
+  here should be quoted as a result.
 
 ## Reference points
 
-The design above is not a preference; each choice has a source that can be opened and argued with.
+The framing borrows from claim verification work (FEVER, SciFact, vitaminC) and
+from the Japanese and Chinese NLP venues where I intend to present this. The
+feature set is deliberately classical: the contribution is the audit trail and
+the INSUFFICIENT/IRRELEVANT split, not a new encoder.
 
-- Dmonte, Oruche, Zampieri, Calyam, Augenstein. *Claim Verification in the Age of Large Language
-  Models: A Survey.* ACL SRW 2026. <https://aclanthology.org/2026.acl-srw.2.pdf> — reports that RAG
-  degrades on long or complex claims and that recent systems move to claim decomposition, multi-round
-  retrieval, and fine-grained span retrieval.
-- *SciClaimSeekers*, CheckThat! 2026, arXiv:2607.24803 — BM25 + multilingual E5 + reciprocal rank
-  fusion (k = 60) + a 14B pointwise reranker; dev MRR@5 64.36, which the authors report as 13.67 points
-  above BM25 alone. This is the pipeline `evidex` is positioned against: strong, and opaque at the last
-  step.
-- *Scientific Claim–Source Retrieval Revisited: Style Transfer and Re-Ranking*, arXiv:2607.15875 —
-  uses attribution and entity overlap as reranking signals and notes that attribution as a
-  claim–source reranking signal is still largely unexplored. That gap is the opening for an
-  interpretable feature set.
-- *GroundedGEO: Auditing the Evidence Gap in Generative Search Rankings*, arXiv:2609.25189 — argues
-  that evidence status is a claim–evidence relation rather than a text property, and penalises
-  query-relevant claims that lack support in a supplied packet, measured on a frozen listwise LLM
-  ranker. The framing is close to this project's; the detector there is an LLM judge, which is exactly
-  the opaqueness `evidex` tries to remove.
-- *HNR-DAC*, NLPCC 2026 Task 10 Track 2 — hard-negative reranking, training on the non-gold
-  paragraphs a base reranker finds most confusable, reports 97.21% Hit@3. This sets the bar for W2's
-  negatives: near-miss perturbations, not random sentences.
-- *Claim-Dissector* — interpretable joint re-ranking and veracity prediction; its transparency comes
-  from per-sentence probabilities, which show where the model looked but not a criterion a reader can
-  recompute. The distinction matters when a decision has to be defended.
-- Preprints 202610.1910, <https://www.preprints.org/manuscript/202610.1910> — Japanese BM25 improving
-  from 0.643 to 0.689 when whole-string matching is replaced by character bigrams.
-- NTCIR-9 (RMIT / Gunma) — CJK character n-grams raise recall, word segmentation raises precision,
-  and morphological analysers carry both over- and under-segmentation risk.
+## License
 
-## Scope and honesty
-
-The sample corpus here is written by the author to exercise the code, not to measure anything. No
-retrieval-quality number is reported in this repository yet, and none should be inferred from the
-example above. Copyrighted full texts are not redistributed; the evaluation corpora will be built from
-arXiv abstracts and Japanese Wikipedia leads under their respective licences.
-
-## Licence
-
-MIT.
+MIT. See `LICENSE`.
