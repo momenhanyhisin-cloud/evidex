@@ -52,6 +52,19 @@ def q(points: list[float], frac: float) -> float:
     return ordered[idx]
 
 
+def first_corpus() -> Path:
+    """Prefer the reference corpus, fall back to the regenerated one.
+
+    A fresh clone has neither; the fetch script produces the second, so the two
+    scripts chain without the reader having to know which name is current.
+    """
+    for name in ("corpus.real.jsonl", "corpus.rebuilt.jsonl"):
+        candidate = ROOT / "data" / name
+        if candidate.exists():
+            return candidate
+    return ROOT / "data" / "corpus.real.jsonl"
+
+
 def _row(i: int, claim: dict, cand: dict, raw: float, top: float, span, channel: str, feats=None) -> dict:
     ctx = {"bm25_raw": raw, "bm25_max": top}
     return {
@@ -70,7 +83,9 @@ def _row(i: int, claim: dict, cand: dict, raw: float, top: float, span, channel:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--corpus", default=str(ROOT / "data" / "corpus.real.jsonl"))
+    ap.add_argument("--corpus", default=None,
+                    help="defaults to data/corpus.real.jsonl, or data/corpus.rebuilt.jsonl "
+                         "when only the regenerated corpus is present")
     ap.add_argument("--limit", type=int, default=200, help="how many claims to sample")
     ap.add_argument("--k", type=int, default=4)
     ap.add_argument("--seed", type=int, default=11)
@@ -82,9 +97,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--report", default=str(ROOT / "results" / "real_pairs_report.json"))
     args = ap.parse_args(argv)
 
-    rows = load(Path(args.corpus))
+    corpus_path = Path(args.corpus) if args.corpus else first_corpus()
+    if not corpus_path.exists():
+        print("no corpus found; run scripts/fetch_arxiv_corpus.py first "
+              "(it writes data/corpus.rebuilt.jsonl)")
+        return 2
+    rows = load(corpus_path)
     if not rows:
-        print("empty corpus; run scripts/fetch_arxiv_corpus.py first")
+        print(f"{corpus_path} is empty; re-run scripts/fetch_arxiv_corpus.py")
         return 2
 
     index = build_index([(r["sent_id"] + "@" + r["doc_id"], r["text"]) for r in rows])

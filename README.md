@@ -21,7 +21,8 @@ audit.
 | W2 | Does each feature separate the four labels? | **done, 138 tests** |
 | W3 | Does the model separate them once folds are clean? | **done, 164 tests** |
 | W4 | Do the probabilities mean what they say, at 5% FPR? | **done, 182 tests** |
-| W5 | Is the four-way definition reproducible by a human? | tooling ready, **kappa not measured** |
+| W5 | Is the four-way definition reproducible by a human? | tooling ready (420-pair and 240-pair sheets), **kappa not measured** |
+| W6 | Does the model survive real text, and can a label be pointed at? | **done, 206 tests** — real-corpus prior negative, spans added |
 
 ## The four labels
 
@@ -99,23 +100,53 @@ plumbing. `results/w3_report.md` and `results/w4_report.md` say so in full.
 The one number missing is human inter-annotator agreement:
 
 ```bash
-python scripts/make_annotation_set.py --n 80 --seed 7 --pass-no 1
+python scripts/make_annotation_set.py --all --pass-no 1   # or --n 80 --seed 7
 # open annotation/annotate_pass1.html, press 1-4, export labels_pass1.csv
 # 24 hours later: --pass-no 2
-python scripts/compute_kappa.py --pass1 labels_pass1.csv --pass2 labels_pass2.csv
+python scripts/compute_kappa.py                            # no arguments
 ```
 
-`results/kappa.json` does not exist yet. The script exits 2 rather than invent a
-number. Reading rule agreed in advance: kappa >= 0.60 means the definition is
-stable enough to build on; below that, the definition changes before the model
-does.
+`compute_kappa.py` reads `annotation/labels_pass1.csv` and
+`annotation/labels_pass2.csv`, writes `results/kappa.json` plus a
+disagreement sheet, and exits 2 rather than invent a number. The annotator shows
+the claim and the candidate sentence and nothing else, so agreement is not
+contaminated by a hint or by the true label. It reads `results/kappa.json` does
+not exist yet.
+
+## Real corpus and evidence spans
+
+A second corpus was assembled from arXiv abstracts and checked against the API:
+105 papers, 105/105 titles matching the response, 708/708 sentences appearing
+verbatim inside the corresponding abstract (`data/arxiv_sources.tsv`).
+`scripts/fetch_arxiv_corpus.py` re-fetches and re-splits them, so the data can be
+audited without trusting this repository; its splitter is not the one used for
+the reference file (732 vs 708 sentences) and it prints the per-document
+difference instead of hiding it. The corpus itself is not committed: it is
+regenerated, which keeps the repository small and the provenance checkable.
+
+The first measurement on real text is a negative result worth keeping. The best
+candidate's `bm25_norm` averages 0.860 at rank 1 and 0.474 at rank 4, where the
+synthetic set gave every SUPPORT and every CONTRADICT exactly 1.000. Exact term
+overlap between a claim and its evidence is also rare: 1 of 1132 candidate pairs
+reaches 80% span coverage, and 322 of 332 same-abstract neighbour pairs share no
+matching content term at all. Lexical features do not transfer, which is why the
+real set needs annotation before any accuracy is quoted.
+
+`evidex/spans.py` makes a label inspectable rather than merely asserted. For a
+claim and a sentence it returns the shortest window covering the most claim
+terms, with character offsets valid against the original string, the terms it
+matched, the terms it could not find, and the count of unmatched units inside the
+window. `numeric_divergence` pairs numbers that appear on one side only, which is
+what a reader needs in order to see why a pair was called CONTRADICT. Labels are
+decided elsewhere; this module only says where to look. The label seams are
+written out with quoted pairs in `docs/annotation-boundary.md`.
 
 ## Quick start
 
 Standard library plus numpy, Python 3.10+.
 
 ```bash
-python -m unittest discover -s tests          # 182 tests
+python -m unittest discover -s tests          # 206 tests
 
 python -m evidex.cli build data/sample.jsonl --out index.json
 python -m evidex.cli query "AUC 検出器" --index index.json --k 3 --trace
@@ -125,6 +156,9 @@ python scripts/feature_signal.py              # per-label means and AUC
 python scripts/train_w3.py                    # random vs leave-one-document-out
 python scripts/train_w4.py                    # calibration, 5% FPR, baselines
 python scripts/ablation.py                    # feature-group ablation
+
+python scripts/fetch_arxiv_corpus.py          # rebuild the arXiv corpus (105 ids)
+python scripts/build_real_pairs.py --limit 200 # real candidates + span coverage
 ```
 
 ## Repository layout
@@ -140,13 +174,19 @@ evidex/
   cv.py           metrics, stratified and grouped folds, leakage counter
   calibration.py  Platt scaling, ECE, Brier, precision at a fixed FPR
   baselines.py    BM25 threshold, rules, uncalibrated model on the binary slice
+  spans.py        evidence-span localisation, offsets into the original string
   agreement.py    Cohen's kappa
   audit.py        random-sample audit table, precision report
   cli.py          build / query / stats
 scripts/
   make_synth.py / feature_signal.py / train_w3.py / train_w4.py / ablation.py
   make_annotation_set.py / compute_kappa.py
+  fetch_arxiv_corpus.py  rebuild the 708-sentence arXiv corpus from the API
+  build_real_pairs.py    real-corpus candidate pairs + retrieval statistics
+docs/
+  annotation-boundary.md  the five label seams, with quoted pairs
 results/
+  real_pairs_report.json  what retrieval looks like on real abstracts
   w2_report.md  six defects and the feature table
   w3_report.md  both CV protocols and why the number is not a result
   w4_report.md  calibration, baselines, ablation, the annotation gate
@@ -156,18 +196,23 @@ results/
 
 W1's BM25 value (`0.902317`) is re-derived by hand in `tests/test_bm25.py` to nine
 decimal places. The W3 gradient is checked against a numerical gradient. ECE,
-Brier, the FPR threshold and kappa each have a hand-computable test. 182 tests:
-`text` 14, `index` 11, `bm25` 17, `persistence` 5, `features` 54, `synth` 37,
-`model` 11, `cv` 15, `calibration` 10, `agreement` 8.
+Brier, the FPR threshold and kappa each have a hand-computable test. Span
+offsets are checked by slicing the original string.
+206 tests: `text` 14, `index` 11, `bm25` 17, `persistence` 5, `features` 54,
+`synth` 37, `model` 11, `cv` 15, `calibration` 10, `agreement` 8, `spans` 24.
 
 ## Limits
 
 - The corpus is 90 sentences across 18 documents. It is a fixture, not a
   benchmark.
 - The synthetic set validates generators and features, not the task.
-- `causal_diff` and `modal_diff` have zero variance on this fixture.
 - No human annotations exist yet: no precision number belongs in a paper, and the
   thresholds stay provisional.
+- On real abstracts, exact term overlap between a claim and its evidence is rare
+  (1 of 1132 candidate pairs reaches 80% span coverage). Lexical features do not
+  transfer; the 0.9959 is a property of the generator, not of the task.
+- `causal_diff` and `modal_diff` still have zero variance; they are reported, not
+  used.
 
 ## License
 
