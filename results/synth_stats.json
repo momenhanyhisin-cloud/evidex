@@ -1,0 +1,32 @@
+{
+  "requested_per_type": 100,
+  "produced": {
+    "number": 100,
+    "negation": 44,
+    "quantifier": 16,
+    "paraphrase": 60,
+    "irrelevant": 100,
+    "background": 100
+  },
+  "available_unique": {
+    "number": 118,
+    "negation": 44,
+    "quantifier": 16,
+    "paraphrase": 60,
+    "irrelevant": 1380,
+    "background": 108
+  },
+  "shortfall": 180,
+  "duplicates_kept": 0,
+  "allow_duplicates": false,
+  "pairs": 420,
+  "label_distribution": {
+    "SUPPORT": 60,
+    "CONTRADICT": 160,
+    "INSUFFICIENT": 100,
+    "IRRELEVANT": 100
+  },
+  "duplicate_rate": 0.0,
+  "sha256": "2f3a7b5a3aecb27bbf8965c938fa2ddfdbe213e236d26d2c9fea74d47da060ae",
+  "seed": 20261205
+}
