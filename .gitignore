@@ -1,8 +1,7 @@
-__pycache__/
-*.pyc
-index.json
-.pytest_cache/
-.venv/
-*.egg-info/
-data/synth.jsonl
-results/rewrite_spotcheck.md
+annotation/
+results/kappa.json
+results/disagreements.md
+results/w3_metrics.json
+results/w4_metrics.json
+results/w3_metrics_nobm25.json
+results/ablation.json
