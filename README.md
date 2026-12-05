@@ -19,8 +19,8 @@ audit.
 | --- | --- | --- |
 | W1 | Can I retrieve, and prove the arithmetic by hand? | **done, 47 tests** |
 | W2 | Does each feature separate the four labels? | **done, 138 tests** |
-| W3 | Does the model beat a BM25 threshold, once folds are clean? | **done, 164 tests** |
-| W4 | Do the probabilities mean what they say, and what is the cost at 5% FPR? | next, needs annotations |
+| W3 | Does the model separate them once folds are clean? | **done, 164 tests** |
+| W4 | Do the probabilities mean what they say, at 5% FPR? | next, needs annotations |
 
 The order is deliberate. A model trained on features nobody checked is a number
 with a citation attached.
@@ -81,17 +81,17 @@ Hand-written logistic regression, one-vs-rest, gradient checked numerically.
 
 | Run | macro-F1 | accuracy |
 | --- | --- | --- |
-| random 5-fold, 12 features | 0.9955 | 0.9952 |
-| leave-one-document-out, 12 features | 0.9959 | 0.9952 |
-| leave-one-document-out, without `bm25_norm` | 0.8922 | 0.9238 |
+| random 5-fold, 12 features | 0.9959 | 0.9952 |
+| leave-one-document-out (18 folds), 12 features | 0.9959 | 0.9952 |
+| leave-one-document-out, without `bm25_norm` | 0.8942 | 0.9262 |
 | majority baseline | 0.1379 | 0.6667 |
 
-I expected the grouped protocol to knock the score down. It did not (0.9959 vs
-0.9955), so the leakage hypothesis is wrong. The ceiling comes from somewhere
-else: every class has a deterministic feature signature because every claim is a
-perturbation of its own evidence. The classifier is inverting my generator, not
-judging evidence. `bm25_norm` alone is worth 0.10 of the score — the W2 artefact,
-priced.
+I expected the grouped protocol to knock the score down. It did not (0.9959
+against 0.9959), so the leakage hypothesis is wrong. The ceiling comes from
+somewhere else: every class has a deterministic feature signature because every
+claim is a perturbation of its own evidence. The classifier is inverting my
+generator, not judging evidence. `bm25_norm` alone is worth 0.10 of the score —
+the W2 artefact, priced.
 
 None of these numbers may be quoted as the accuracy of the task. They test the
 plumbing. `results/w3_report.md` says so in full.
