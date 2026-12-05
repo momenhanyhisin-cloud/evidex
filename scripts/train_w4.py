@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import numpy as np  # noqa: E402
 
-from evidex import baselines, calibration as cal, cv  # noqa: E402
+from evidex import baselines, calibration as cal, cv, features as F  # noqa: E402
 from evidex.model import OvRLogistic, StandardScaler  # noqa: E402
 from train_w3 import LABEL_TO_INT, LABELS, design_matrix, group_keys, load_jsonl  # noqa: E402
 
@@ -85,6 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     X = design_matrix(pairs, corpus)
     y = np.array([LABEL_TO_INT[p["label"]] for p in pairs])
     docs = np.array(group_keys(pairs, corpus), dtype=object)
+    names = F.FEATURE_NAMES
 
     P_cal = np.zeros((len(y), len(LABELS)))
     P_un = np.zeros((len(y), len(LABELS)))
@@ -131,9 +132,8 @@ def main(argv: list[str] | None = None) -> int:
     out["delta_brier"] = round(out["calibrated"]["brier"] - out["uncalibrated"]["brier"], 6)
 
     positive = (y == 0)
-    s_bm25 = baselines.bm25_scores(X, F_NAMES)
-    b1 = baselines.threshold_predict(s_bm25, 1.0 - 1e-9)
-    b2 = baselines.rule_is_support(X, F_NAMES)
+    b1 = baselines.threshold_predict(baselines.bm25_scores(X, names), 1.0 - 1e-9)
+    b2 = baselines.rule_is_support(X, names)
     s3 = P_un[:, 0]
     b3 = baselines.threshold_predict(s3, baselines.best_threshold(s3, positive))
     c0 = P_cal[:, 0]
@@ -163,11 +163,6 @@ def main(argv: list[str] | None = None) -> int:
     for k, v in out["binary_support_slice"].items():
         print(f"{k:22s} f1 {v['f1']:.4f}  prec {v['precision']:.4f}  rec {v['recall']:.4f}")
     return 0
-
-
-F_NAMES = ["num_match", "num_conflict", "neg_diff", "quant_diff", "entity_overlap",
-           "entity_conflict", "causal_diff", "modal_diff", "para_distance", "len_norm",
-           "bm25_norm", "time_conflict"]
 
 
 if __name__ == "__main__":
