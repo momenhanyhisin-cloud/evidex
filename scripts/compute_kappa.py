@@ -1,10 +1,16 @@
 """Compute Cohen's kappa between the two annotation passes.
 
-Usage:
-    python scripts/compute_kappa.py --pass1 labels_pass1.csv --pass2 labels_pass2.csv
+One command, no arguments:
 
-Writes results/kappa.json and results/disagreements.md. If either file is
-missing it says so and exits 2 rather than inventing a number.
+    python scripts/compute_kappa.py
+
+It looks for annotation/labels_pass1.csv and annotation/labels_pass2.csv, joins
+them on id, and writes results/kappa.json plus results/disagreements.md. If
+either file is missing it says so and exits 2 rather than inventing a number.
+
+Explicit paths still work:
+
+    python scripts/compute_kappa.py --pass1 a.csv --pass2 b.csv
 """
 
 from __future__ import annotations
@@ -36,14 +42,18 @@ def read_pass(path: Path) -> dict[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pass1", required=True)
-    ap.add_argument("--pass2", required=True)
+    ap.add_argument("--dir", default=str(ROOT / "annotation"))
+    ap.add_argument("--pass1", default=None)
+    ap.add_argument("--pass2", default=None)
     ap.add_argument("--pairs", default=str(ROOT / "annotation" / "pairs.jsonl"))
     ap.add_argument("--out", default=str(ROOT / "results" / "kappa.json"))
     ap.add_argument("--md", default=str(ROOT / "results" / "disagreements.md"))
     args = ap.parse_args(argv)
 
-    p1_path, p2_path = Path(args.pass1), Path(args.pass2)
+    base = Path(args.dir)
+    p1_path = Path(args.pass1) if args.pass1 else base / "labels_pass1.csv"
+    p2_path = Path(args.pass2) if args.pass2 else base / "labels_pass2.csv"
+
     missing = [str(p) for p in (p1_path, p2_path) if not p.exists()]
     if missing:
         print("missing: " + ", ".join(missing))
@@ -61,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     result["interpretation"] = interpretation(result["kappa"])
     result["only_in_pass1"] = sorted(set(a) - set(b))
     result["only_in_pass2"] = sorted(set(b) - set(a))
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     by_id = {}
@@ -81,7 +92,14 @@ def main(argv: list[str] | None = None) -> int:
                   f"- sentence: {pair.get('sentence', '(not found)')}", ""]
     Path(args.md).write_text("\n".join(lines), encoding="utf-8")
 
+    for name, rows_by_id in (("pass1", a), ("pass2", b)):
+        dist = {lab: sum(1 for v in rows_by_id.values() if v == lab) for lab in LABELS}
+        print(f"{name}: {len(rows_by_id)} labels  {dist}")
     print(f"n {result['n']}  kappa {result['kappa']}  ({result['interpretation']})  disagreements {len(rows)}")
+    if result["only_in_pass1"] or result["only_in_pass2"]:
+        print(f"unmatched ids: pass1 {len(result['only_in_pass1'])}, pass2 {len(result['only_in_pass2'])}")
+    print(f"-> {args.out}")
+    print(f"-> {args.md}")
     return 0
 
 
