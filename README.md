@@ -93,6 +93,27 @@ conflict), a numpy logistic reranker with L2 and 5-fold CV, Platt calibration re
 false-positive rate, a synthetic perturbation set plus a hand-labelled set with Cohen's κ, ablations,
 and the audit report.
 
+## Reference points
+
+The design above is not a preference; each choice has a source that can be opened and argued with.
+
+- Dmonte, Oruche, Zampieri, Calyam, Augenstein. *Claim Verification in the Age of Large Language
+  Models: A Survey.* ACL SRW 2026. <https://aclanthology.org/2026.acl-srw.2.pdf> — reports that RAG
+  degrades on long or complex claims and that recent systems move to claim decomposition, multi-round
+  retrieval, and fine-grained span retrieval.
+- *SciClaimSeekers*, CheckThat! 2026, arXiv:2607.24803 — BM25 + multilingual E5 + reciprocal rank
+  fusion (k = 60) + a 14B pointwise reranker; dev MRR@5 64.36, which the authors report as 13.67 points
+  above BM25 alone. This is the pipeline `evidex` is positioned against: strong, and opaque at the last
+  step.
+- *Scientific Claim–Source Retrieval Revisited: Style Transfer and Re-Ranking*, arXiv:2607.15875 —
+  uses attribution and entity overlap as reranking signals and notes that attribution as a
+  claim–source reranking signal is still largely unexplored. That gap is the opening for an
+  interpretable feature set.
+- Preprints 202610.1910, <https://www.preprints.org/manuscript/202610.1910> — Japanese BM25 improving
+  from 0.643 to 0.689 when whole-string matching is replaced by character bigrams.
+- NTCIR-9 (RMIT / Gunma) — CJK character n-grams raise recall, word segmentation raises precision,
+  and morphological analysers carry both over- and under-segmentation risk.
+
 ## Scope and honesty
 
 The sample corpus here is written by the author to exercise the code, not to measure anything. No
