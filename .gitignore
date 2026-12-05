@@ -1,3 +1,14 @@
+__pycache__/
+*.pyc
+index.json
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# Generated, reproducible, or private: regenerate with the script named in README
+data/synth.jsonl
+data/corpus.real.jsonl
+data/corpus.rebuilt.jsonl
 annotation/
 results/kappa.json
 results/disagreements.md
@@ -5,3 +16,4 @@ results/w3_metrics.json
 results/w4_metrics.json
 results/w3_metrics_nobm25.json
 results/ablation.json
+results/rewrite_spotcheck.md
