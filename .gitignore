@@ -4,3 +4,5 @@ index.json
 .pytest_cache/
 .venv/
 *.egg-info/
+data/synth.jsonl
+results/rewrite_spotcheck.md

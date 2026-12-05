@@ -1,0 +1,90 @@
+{"doc_id":"d01","sent_id":"s1","para":1,"role":"bg","lang":"zh","text":"近年来，多所高校开始在英语写作课程中引入大语言模型辅助教学。"}
+{"doc_id":"d01","sent_id":"s2","para":1,"role":"find","lang":"zh","text":"一项针对十二所高校的调查显示，其中多数尚未发布统一的使用指南。"}
+{"doc_id":"d01","sent_id":"s3","para":2,"role":"method","lang":"zh","text":"研究采用问卷与访谈相结合的方式，覆盖三个年级的本科生。"}
+{"doc_id":"d01","sent_id":"s4","para":3,"role":"impl","lang":"zh","text":"研究者建议各校在课程大纲中明确允许与禁止的使用场景。"}
+{"doc_id":"d02","sent_id":"s1","para":1,"role":"bg","lang":"en","text":"Generative AI tools have spread rapidly through higher education since 2023."}
+{"doc_id":"d02","sent_id":"s2","para":1,"role":"find","lang":"en","text":"A national framework issued in 2024 covers some public universities but omits 12 private institutions."}
+{"doc_id":"d02","sent_id":"s3","para":2,"role":"method","lang":"en","text":"The analysis compared policy documents from 30 institutions."}
+{"doc_id":"d02","sent_id":"s4","para":3,"role":"impl","lang":"en","text":"Institutions are encouraged to publish course-level guidance within one year."}
+{"doc_id":"d03","sent_id":"s1","para":1,"role":"bg","lang":"ja","text":"日本語教育の現場でも、生成AIの利用が急速に広がっている。"}
+{"doc_id":"d03","sent_id":"s2","para":1,"role":"find","lang":"ja","text":"調査によれば、20校のうち一部の大学では指針が分野ごとにばらばらで、全学統一の基準は存在しない。"}
+{"doc_id":"d03","sent_id":"s3","para":2,"role":"method","lang":"ja","text":"対象は国内の国立大学20校で、公開資料を比較した。"}
+{"doc_id":"d03","sent_id":"s4","para":3,"role":"impl","lang":"ja","text":"今後は授業レベルでの明文化が求められる。"}
+{"doc_id":"d04","sent_id":"s1","para":1,"role":"bg","lang":"zh","text":"学术诚信教育长期依赖课程与案例警示。"}
+{"doc_id":"d04","sent_id":"s2","para":1,"role":"find","lang":"zh","text":"在抽样的一百份课程大纲中，只有少数明确说明AI生成内容需要标注。"}
+{"doc_id":"d04","sent_id":"s3","para":2,"role":"method","lang":"zh","text":"抽样方法为分层随机抽样，覆盖人文与理工学科。"}
+{"doc_id":"d04","sent_id":"s4","para":3,"role":"impl","lang":"zh","text":"建议将AI使用声明纳入作业模板。"}
+{"doc_id":"d05","sent_id":"s1","para":1,"role":"bg","lang":"en","text":"Assessment design has always struggled with outsourced writing."}
+{"doc_id":"d05","sent_id":"s2","para":1,"role":"find","lang":"en","text":"Detection tools flagged only several of the 200 texts that authors later admitted were generated."}
+{"doc_id":"d05","sent_id":"s3","para":2,"role":"method","lang":"en","text":"The study used a controlled set of 200 essays across four disciplines."}
+{"doc_id":"d05","sent_id":"s4","para":3,"role":"impl","lang":"en","text":"Researchers recommend treating detectors as one signal among several."}
+{"doc_id":"d06","sent_id":"s1","para":1,"role":"bg","lang":"ja","text":"教員向けのAI研修は、ここ二年で急速に整備された。"}
+{"doc_id":"d06","sent_id":"s2","para":1,"role":"find","lang":"ja","text":"研修を受けた120名の教員のうち多数が、評価基準を変更したと回答した。"}
+{"doc_id":"d06","sent_id":"s3","para":2,"role":"method","lang":"ja","text":"回答数は120件で、無記名のオンライン調査だった。"}
+{"doc_id":"d06","sent_id":"s4","para":3,"role":"impl","lang":"ja","text":"継続的な研修設計が必要だと結論づけている。"}
+{"doc_id":"d07","sent_id":"s1","para":1,"role":"bg","lang":"zh","text":"旅游英语课程强调真实场景中的沟通能力。"}
+{"doc_id":"d07","sent_id":"s2","para":1,"role":"find","lang":"zh","text":"在使用AI模拟对话的班级中，一些学生的口语流利度评分提丹了8%。"}
+{"doc_id":"d07","sent_id":"s3","para":2,"role":"method","lang":"zh","text":"实验持续八周，对照组采用传统角色扮演。"}
+{"doc_id":"d07","sent_id":"s4","para":3,"role":"impl","lang":"zh","text":"作者提醒该结果仍需更大样本验证。"}
+{"doc_id":"d08","sent_id":"s1","para":1,"role":"bg","lang":"en","text":"Corpus licensing determines what can be redistributed."}
+{"doc_id":"d08","sent_id":"s2","para":1,"role":"find","lang":"en","text":"Only some of the 8 corpora examined allowed full-text redistribution."}
+{"doc_id":"d08","sent_id":"s3","para":2,"role":"method","lang":"en","text":"Licenses were reviewed manually against a fixed checklist."}
+{"doc_id":"d08","sent_id":"s4","para":3,"role":"impl","lang":"en","text":"The authors advise storing identifiers rather than full texts."}
+{"doc_id":"d09","sent_id":"s1","para":1,"role":"bg","lang":"ja","text":"学生の作文データを外部サービスに送る際の保護規定は統一されていない。"}
+{"doc_id":"d09","sent_id":"s2","para":1,"role":"find","lang":"ja","text":"30校のうち一部の大学が、データ保存期間を明記していない。"}
+{"doc_id":"d09","sent_id":"s3","para":2,"role":"method","lang":"ja","text":"公開規程の記載項目を比較した。"}
+{"doc_id":"d09","sent_id":"s4","para":3,"role":"impl","lang":"ja","text":"早急な雛形の整備が望まれる。"}
+{"doc_id":"d10","sent_id":"s1","para":1,"role":"bg","lang":"zh","text":"教师对AI工具的态度直接影响课堂采纳。"}
+{"doc_id":"d10","sent_id":"s2","para":1,"role":"find","lang":"zh","text":"访谈结果显示，十五名教师中多数担忧学生失去独立构思的能力。"}
+{"doc_id":"d10","sent_id":"s3","para":2,"role":"method","lang":"zh","text":"访谈对象为十五名有五年以上教龄的教师。"}
+{"doc_id":"d10","sent_id":"s4","para":3,"role":"impl","lang":"zh","text":"研究建议把AI素养纳入教师发展计划。"}
+{"doc_id":"d11","sent_id":"s1","para":1,"role":"bg","lang":"zh","text":"医学英语课程普遍要求阅读大量英文文献。"}
+{"doc_id":"d11","sent_id":"s2","para":1,"role":"find","lang":"zh","text":"在一百二十份教学计划中，多数把文献阅读列为必修。"}
+{"doc_id":"d11","sent_id":"s3","para":2,"role":"method","lang":"zh","text":"研究者采用内容分析法，覆盖五所医学院校。"}
+{"doc_id":"d11","sent_id":"s4","para":3,"role":"impl","lang":"zh","text":"建议各校统一文献难度的分级标准。"}
+{"doc_id":"d12","sent_id":"s1","para":1,"role":"bg","lang":"en","text":"Vocational language training increasingly relies on short task-based modules."}
+{"doc_id":"d12","sent_id":"s2","para":1,"role":"find","lang":"en","text":"Among 45 programmes surveyed, most replaced part of their classroom hours with online modules."}
+{"doc_id":"d12","sent_id":"s3","para":2,"role":"method","lang":"en","text":"The survey used a fixed questionnaire across three regions."}
+{"doc_id":"d12","sent_id":"s4","para":3,"role":"impl","lang":"en","text":"Trainers recommend keeping at least some face-to-face assessment."}
+{"doc_id":"d13","sent_id":"s1","para":1,"role":"bg","lang":"zh","text":"口语自动评测工具在近年开始进入课堂。"}
+{"doc_id":"d13","sent_id":"s2","para":1,"role":"find","lang":"zh","text":"在三个年级的测试中，部分评分与人工评分存在明显差异。"}
+{"doc_id":"d13","sent_id":"s3","para":2,"role":"method","lang":"zh","text":"研究比较了两套评分系统的结果。"}
+{"doc_id":"d13","sent_id":"s4","para":3,"role":"impl","lang":"zh","text":"建议把自动评分作为参考而非终评。"}
+{"doc_id":"d14","sent_id":"s1","para":1,"role":"bg","lang":"ja","text":"作文添削は長く教員の負担となってきた。"}
+{"doc_id":"d14","sent_id":"s2","para":1,"role":"find","lang":"ja","text":"調査では、多くの教員が添削時間の短縮を求める一方、評価の一貫性には不安を示した。"}
+{"doc_id":"d14","sent_id":"s3","para":2,"role":"method","lang":"ja","text":"対象は五つの大学の教員三十名である。"}
+{"doc_id":"d14","sent_id":"s4","para":3,"role":"impl","lang":"ja","text":"一部の大学では、添削支援の試行が始まっている。"}
+{"doc_id":"d15","sent_id":"s1","para":1,"role":"bg","lang":"en","text":"Integrity policies rarely address AI-assisted editing."}
+{"doc_id":"d15","sent_id":"s2","para":1,"role":"find","lang":"en","text":"Of 60 policies reviewed, several mention AI only in a footnote."}
+{"doc_id":"d15","sent_id":"s3","para":2,"role":"method","lang":"en","text":"The review coded each policy against 12 criteria."}
+{"doc_id":"d15","sent_id":"s4","para":3,"role":"impl","lang":"en","text":"Authors recommend a short explicit clause rather than a long appendix."}
+{"doc_id":"d16","sent_id":"s1","para":1,"role":"bg","lang":"zh","text":"翻译教学强调对语义细微差别的把握。"}
+{"doc_id":"d16","sent_id":"s2","para":1,"role":"find","lang":"zh","text":"在使用机器翻译初稿的班级中，多数学生提高了修改效率。"}
+{"doc_id":"d16","sent_id":"s3","para":2,"role":"method","lang":"zh","text":"实验覆盖两个学期、四个班级。"}
+{"doc_id":"d16","sent_id":"s4","para":3,"role":"impl","lang":"zh","text":"教师建议把机器翻译限定在初稿阶段。"}
+{"doc_id":"d17","sent_id":"s1","para":1,"role":"bg","lang":"en","text":"Teacher training rarely covers evaluation of AI output."}
+{"doc_id":"d17","sent_id":"s2","para":1,"role":"find","lang":"en","text":"In a survey of 80 teachers, most reported no formal training on AI evaluation."}
+{"doc_id":"d17","sent_id":"s3","para":2,"role":"method","lang":"en","text":"Responses were collected over four weeks."}
+{"doc_id":"d17","sent_id":"s4","para":3,"role":"impl","lang":"en","text":"The authors call for short practice-based workshops."}
+{"doc_id":"d18","sent_id":"s1","para":1,"role":"bg","lang":"ja","text":"学習データの管理方針は大学ごとに異なる。"}
+{"doc_id":"d18","sent_id":"s2","para":1,"role":"find","lang":"ja","text":"調査した40校のうち、一部の大学だけが保存期間を明記している。"}
+{"doc_id":"d18","sent_id":"s3","para":2,"role":"method","lang":"ja","text":"公開されている規程を比較した。"}
+{"doc_id":"d18","sent_id":"s4","para":3,"role":"impl","lang":"ja","text":"統一的よる雛形の作成が求められる。"}
+{"doc_id":"d01","sent_id":"s5","para":1,"role":"bg","lang":"zh","text":"教材与测评方式在这一过程中并未同步调整。"}
+{"doc_id":"d02","sent_id":"s5","para":1,"role":"bg","lang":"en","text":"Assessment practices have changed more slowly than tool adoption."}
+{"doc_id":"d03","sent_id":"s5","para":1,"role":"bg","lang":"ja","text":"教材や評価方法は、ツールの普及ほど速くは変わっていない。"}
+{"doc_id":"d04","sent_id":"s5","para":1,"role":"bg","lang":"zh","text":"相关规范多由院系自行制定，校级文件较少涉及。"}
+{"doc_id":"d05","sent_id":"s5","para":1,"role":"bg","lang":"en","text":"Rubrics often predate the tools they are meant to evaluate."}
+{"doc_id":"d06","sent_id":"s5","para":1,"role":"bg","lang":"ja","text":"研修の内容は大学ごとに大きく異なっている。"}
+{"doc_id":"d07","sent_id":"s5","para":1,"role":"bg","lang":"zh","text":"课程评价仍以终结性测试为主。"}
+{"doc_id":"d08","sent_id":"s5","para":1,"role":"bg","lang":"en","text":"Licensing terms vary widely across data sources."}
+{"doc_id":"d09","sent_id":"s5","para":1,"role":"bg","lang":"ja","text":"規程の運用状況は公開されていないことが多い。"}
+{"doc_id":"d10","sent_id":"s5","para":1,"role":"bg","lang":"zh","text":"教师培训多集中在工具操作层面。"}
+{"doc_id":"d11","sent_id":"s5","para":1,"role":"bg","lang":"zh","text":"医学英语教材的更新周期较长。"}
+{"doc_id":"d12","sent_id":"s5","para":1,"role":"bg","lang":"en","text":"Modular teaching places higher demands on preparation time."}
+{"doc_id":"d13","sent_id":"s5","para":1,"role":"bg","lang":"zh","text":"评分标准的一致性长期受到关注。"}
+{"doc_id":"d14","sent_id":"s5","para":1,"role":"bg","lang":"ja","text":"添削の基準は教員ごとに異なることが多い。"}
+{"doc_id":"d15","sent_id":"s5","para":1,"role":"bg","lang":"en","text":"Policy language tends to lag behind practice."}
+{"doc_id":"d16","sent_id":"s5","para":1,"role":"bg","lang":"zh","text":"机器翻译的质量波动仍然明显。"}
+{"doc_id":"d17","sent_id":"s5","para":1,"role":"bg","lang":"en","text":"Professional development time is limited in most schools."}
+{"doc_id":"d18","sent_id":"s5","para":1,"role":"bg","lang":"ja","text":"データの利活用方針はまだ整備の途上にある。"}
