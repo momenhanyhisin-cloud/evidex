@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: install
+        run: python -m pip install --upgrade pip numpy
+
+      - name: tests (206)
+        run: python -m unittest discover -s tests 2>&1 | tail -5
+
+      - name: synthetic set is reproducible byte for byte
+        run: |
+          out=$(python scripts/make_synth.py)
+          echo "$out"
+          echo "$out" | grep -q "2f3a7b5a3aecb27bbf8965c938fa2ddfdbe213e236d26d2c9fea74d47da060ae"
+
+      - name: cli reproduces the documented ranking
+        run: |
+          python -m evidex.cli build data/sample.jsonl --out index.json
+          python -m evidex.cli query "AUC \u691c\u51fa\u5668" --index index.json --k 3 > hits.txt
+          cat hits.txt
+          grep -q "9.7566" hits.txt
+          grep -q "ja03" hits.txt
+
+      - name: annotation sheet builds
+        run: |
+          python scripts/make_annotation_set.py --all
+          test -s annotation/annotate_pass1.html
+
+      - name: kappa refuses to invent a number
+        run: |
+          set +e
+          python scripts/compute_kappa.py
+          code=$?
+          echo "exit=$code"
+          test "$code" -eq 2

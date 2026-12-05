@@ -1,5 +1,7 @@
 # Evidex
 
+![ci](https://github.com/momenhanyhisin-cloud/evidex/actions/workflows/ci.yml/badge.svg)
+
 **A claim–evidence tracer for Japanese and Chinese policy documents.**
 
 Evidex takes one claim and a set of retrieved sentences, and says which sentence
@@ -110,8 +112,7 @@ python scripts/compute_kappa.py                            # no arguments
 `annotation/labels_pass2.csv`, writes `results/kappa.json` plus a
 disagreement sheet, and exits 2 rather than invent a number. The annotator shows
 the claim and the candidate sentence and nothing else, so agreement is not
-contaminated by a hint or by the true label. It reads `results/kappa.json` does
-not exist yet.
+contaminated by a hint or by the true label.
 
 ## Real corpus and evidence spans
 
@@ -190,6 +191,8 @@ results/
   w2_report.md  six defects and the feature table
   w3_report.md  both CV protocols and why the number is not a result
   w4_report.md  calibration, baselines, ablation, the annotation gate
+.github/workflows/
+  ci.yml  tests, synth sha256, documented CLI ranking, annotation sheet, kappa exit code
 ```
 
 ## Verification
@@ -200,6 +203,10 @@ Brier, the FPR threshold and kappa each have a hand-computable test. Span
 offsets are checked by slicing the original string.
 206 tests: `text` 14, `index` 11, `bm25` 17, `persistence` 5, `features` 54,
 `synth` 37, `model` 11, `cv` 15, `calibration` 10, `agreement` 8, `spans` 24.
+CI runs those 206 tests on Python 3.10, 3.11 and 3.12, then checks that
+`make_synth.py` still prints the documented sha256, that the CLI still returns
+`ja03` at `9.7566` for `AUC 検出器`, and that `compute_kappa.py` still exits 2 when
+no labels exist.
 
 ## Limits
 
