@@ -104,8 +104,9 @@ Three rules were bought with a first version that violated them:
    reports the shortfall — 180 pairs here — instead of copying what it has.
 
 Current set: **420 pairs** (SUPPORT 60, CONTRADICT 160, INSUFFICIENT 100,
-IRRELEVANT 100), duplicate rate **0.000**, `sha256 bff9c317…cc57d`. It is
-regenerated, not committed:
+IRRELEVANT 100), duplicate rate **0.000**, `sha256 2f3a7b5a…60ae` — printed by
+the committed generator, recorded in `results/synth_stats.json`. The set itself is
+not committed:
 
 ```bash
 python scripts/make_synth.py --per-type 100 --seed 20261205
@@ -151,7 +152,10 @@ scripts/
   make_synth.py      build data/synth.jsonl and its statistics
   feature_signal.py  per-label feature means and univariate AUC
 results/
-  w2_report.md   the stage-2 report, including what failed
+  w2_report.md          the stage-2 report, including what failed
+  synth_stats.json      generator output, recordable
+  label_dist.json       label counts
+  feature_signal.json   per-label means and AUC
 ```
 
 ## Verification
@@ -159,8 +163,8 @@ results/
 Nothing here is asserted from memory. W1's BM25 value (`0.902317`) is re-derived
 by hand in `tests/test_bm25.py`: N=2, df=1, idf=ln 2, avgdl=2.5, dl=3, tf=2 →
 norm 1.301775 → score 0.902317, asserted to nine decimal places. The synthetic
-set's `sha256` is printed by the generator and recorded in the report, so "I ran
-it" is checkable rather than asserted.
+set's `sha256` is printed by the generator, so "I ran it" is checkable rather
+than asserted.
 
 138 tests: `text` 14, `index` 11, `bm25` 17, `persistence` 5, `features` 54,
 `synth` 37.

@@ -58,17 +58,16 @@ Seed `20261205`, `--per-type 100`:
 | IRRELEVANT | 100 |
 | duplicate rate | 0.000 |
 | shortfall | 180 |
-| `sha256` | `bff9c317b378ba8ef365b05dfd0e593e0668535430f25169ba565603fc5cc57d` |
+| `sha256` | `2f3a7b5a3aecb27bbf8965c938fa2ddfdbe213e236d26d2c9fea74d47da060ae` |
 
 Available unique variants per generator: number 118, negation 44, quantifier 16,
 paraphrase 60, irrelevant 1380, background 108. The shortfall is concentrated in
 `quantifier` (16 of 100) — a 90-sentence fixture only contains 16 places where a
 weak quantifier can be legally widened. It is reported, not padded.
 
-For comparison, the first implementation reported 600 pairs with the same seed
-and a duplicate rate of 0.258 (155 duplicated pairs), quoting
-`sha256 7d3d20db…`. Those numbers are real; they describe a set that reaches 100
-per generator by copying.
+For comparison, the first implementation reported 600 pairs with the same seed,
+a duplicate rate of 0.258 (155 duplicated pairs), and a different `sha256`. Those
+numbers are real; they describe a set that reaches 100 per generator by copying.
 
 ---
 
@@ -148,4 +147,4 @@ python scripts/feature_signal.py                            # tables above
 ```
 
 `data/synth.jsonl` is gitignored: it is 104 KB of regenerable data, and the seed
-plus the `sha256` reproduce it exactly.
+reproduces it exactly — running the same command twice yields the same `sha256`.
