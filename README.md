@@ -20,7 +20,7 @@ to it. The reranker's explanation is generated after the decision, not used to m
 `evidex` takes the opposite stance, which is also where the research question lives:
 
 > If the reranking signal is a small set of interpretable features, can the explanation *be* the
-decision procedure rather than a story told afterwards?
+> decision procedure rather than a story told afterwards?
 
 Stage 1 (this repository, W1) builds the part everything else stands on: a tokeniser-free character
 index, BM25, and a per-term audit trail.
