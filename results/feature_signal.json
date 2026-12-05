@@ -1,0 +1,127 @@
+{
+  "n_pairs": 420,
+  "per_label_mean": {
+    "num_match": {
+      "SUPPORT": 0.5167,
+      "CONTRADICT": 0.1708,
+      "INSUFFICIENT": 0.0,
+      "IRRELEVANT": 0.0
+    },
+    "num_conflict": {
+      "SUPPORT": 0.0,
+      "CONTRADICT": 0.5625,
+      "INSUFFICIENT": 0.01,
+      "IRRELEVANT": 0.08
+    },
+    "neg_diff": {
+      "SUPPORT": 0.0,
+      "CONTRADICT": 0.2812,
+      "INSUFFICIENT": -0.03,
+      "IRRELEVANT": 0.05
+    },
+    "quant_diff": {
+      "SUPPORT": 0.0,
+      "CONTRADICT": 0.1375,
+      "INSUFFICIENT": -0.04,
+      "IRRELEVANT": 0.02
+    },
+    "entity_overlap": {
+      "SUPPORT": 0.15,
+      "CONTRADICT": 0.1688,
+      "INSUFFICIENT": 0.0,
+      "IRRELEVANT": 0.01
+    },
+    "entity_conflict": {
+      "SUPPORT": 0.0,
+      "CONTRADICT": 0.0,
+      "INSUFFICIENT": 0.18,
+      "IRRELEVANT": 0.07
+    },
+    "causal_diff": {
+      "SUPPORT": 0.0,
+      "CONTRADICT": 0.0,
+      "INSUFFICIENT": 0.0,
+      "IRRELEVANT": 0.0
+    },
+    "modal_diff": {
+      "SUPPORT": 0.0,
+      "CONTRADICT": 0.0,
+      "INSUFFICIENT": 0.0,
+      "IRRELEVANT": 0.0
+    },
+    "para_distance": {
+      "SUPPORT": 0.0,
+      "CONTRADICT": 0.0,
+      "INSUFFICIENT": 0.67,
+      "IRRELEVANT": 2.0
+    },
+    "len_norm": {
+      "SUPPORT": 0.994,
+      "CONTRADICT": 1.2522,
+      "INSUFFICIENT": 0.8503,
+      "IRRELEVANT": 0.942
+    },
+    "bm25_norm": {
+      "SUPPORT": 1.0,
+      "CONTRADICT": 1.0,
+      "INSUFFICIENT": 0.1138,
+      "IRRELEVANT": 0.0892
+    },
+    "time_conflict": {
+      "SUPPORT": 0.0,
+      "CONTRADICT": 0.625,
+      "INSUFFICIENT": 0.01,
+      "IRRELEVANT": 0.07
+    }
+  },
+  "auc": {
+    "num_match": {
+      "contradict_vs_support": 0.3318,
+      "contradict_vs_insufficient": 0.6062
+    },
+    "num_conflict": {
+      "contradict_vs_support": 0.7812,
+      "contradict_vs_insufficient": 0.7762
+    },
+    "neg_diff": {
+      "contradict_vs_support": 0.6375,
+      "contradict_vs_insufficient": 0.6417
+    },
+    "quant_diff": {
+      "contradict_vs_support": 0.55,
+      "contradict_vs_insufficient": 0.559
+    },
+    "entity_overlap": {
+      "contradict_vs_support": 0.5094,
+      "contradict_vs_insufficient": 0.5844
+    },
+    "entity_conflict": {
+      "contradict_vs_support": 0.5,
+      "contradict_vs_insufficient": 0.41
+    },
+    "causal_diff": {
+      "contradict_vs_support": 0.5,
+      "contradict_vs_insufficient": 0.5
+    },
+    "modal_diff": {
+      "contradict_vs_support": 0.5,
+      "contradict_vs_insufficient": 0.5
+    },
+    "para_distance": {
+      "contradict_vs_support": 0.5,
+      "contradict_vs_insufficient": 0.165
+    },
+    "len_norm": {
+      "contradict_vs_support": 0.6255,
+      "contradict_vs_insufficient": 0.7113
+    },
+    "bm25_norm": {
+      "contradict_vs_support": 0.5,
+      "contradict_vs_insufficient": 1.0
+    },
+    "time_conflict": {
+      "contradict_vs_support": 0.8125,
+      "contradict_vs_insufficient": 0.8075
+    }
+  }
+}
