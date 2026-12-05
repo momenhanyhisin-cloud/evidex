@@ -23,7 +23,7 @@
 {"doc_id":"d06","sent_id":"s3","para":2,"role":"method","lang":"ja","text":"回答数は120件で、無記名のオンライン調査だった。"}
 {"doc_id":"d06","sent_id":"s4","para":3,"role":"impl","lang":"ja","text":"継続的な研修設計が必要だと結論づけている。"}
 {"doc_id":"d07","sent_id":"s1","para":1,"role":"bg","lang":"zh","text":"旅游英语课程强调真实场景中的沟通能力。"}
-{"doc_id":"d07","sent_id":"s2","para":1,"role":"find","lang":"zh","text":"在使用AI模拟对话的班级中，一些学生的口语流利度评分提丹了8%。"}
+{"doc_id":"d07","sent_id":"s2","para":1,"role":"find","lang":"zh","text":"在使用AI模拟对话的班级中，一些学生的口语流利度评分提升了8%。"}
 {"doc_id":"d07","sent_id":"s3","para":2,"role":"method","lang":"zh","text":"实验持续八周，对照组采用传统角色扮演。"}
 {"doc_id":"d07","sent_id":"s4","para":3,"role":"impl","lang":"zh","text":"作者提醒该结果仍需更大样本验证。"}
 {"doc_id":"d08","sent_id":"s1","para":1,"role":"bg","lang":"en","text":"Corpus licensing determines what can be redistributed."}
@@ -69,7 +69,7 @@
 {"doc_id":"d18","sent_id":"s1","para":1,"role":"bg","lang":"ja","text":"学習データの管理方針は大学ごとに異なる。"}
 {"doc_id":"d18","sent_id":"s2","para":1,"role":"find","lang":"ja","text":"調査した40校のうち、一部の大学だけが保存期間を明記している。"}
 {"doc_id":"d18","sent_id":"s3","para":2,"role":"method","lang":"ja","text":"公開されている規程を比較した。"}
-{"doc_id":"d18","sent_id":"s4","para":3,"role":"impl","lang":"ja","text":"統一的よる雛形の作成が求められる。"}
+{"doc_id":"d18","sent_id":"s4","para":3,"role":"impl","lang":"ja","text":"統一的な雛形の作成が求められる。"}
 {"doc_id":"d01","sent_id":"s5","para":1,"role":"bg","lang":"zh","text":"教材与测评方式在这一过程中并未同步调整。"}
 {"doc_id":"d02","sent_id":"s5","para":1,"role":"bg","lang":"en","text":"Assessment practices have changed more slowly than tool adoption."}
 {"doc_id":"d03","sent_id":"s5","para":1,"role":"bg","lang":"ja","text":"教材や評価方法は、ツールの普及ほど速くは変わっていない。"}
